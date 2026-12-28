@@ -10,6 +10,7 @@ from app.views import (
     services_blueprint,
     permissions_blueprint,
     seismic_events_blueprint,
+    seismic_stations_blueprint,
 )
 from app.extensions import db, migrate, jwt, api as restx_api
 from app.logger import configure_logging
@@ -23,6 +24,7 @@ BLUEPRINTS = [
     services_blueprint,
     permissions_blueprint,
     seismic_events_blueprint,
+    seismic_stations_blueprint,
 ]
 COMMANDS = [init_db, populate_db, upgrade_db]
 SUPPORTED_LANGS = {"en", "ka"}

@@ -51,6 +51,14 @@ current_user_model = accounts_ns.inherit(
             required=False,
             example=True,
         ),
+        "can_station_view": fields.Boolean(
+            required=False,
+            example=True,
+        ),
+        "can_station_edit": fields.Boolean(
+            required=False,
+            example=True,
+        ),
     },
 )
 

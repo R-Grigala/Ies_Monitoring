@@ -49,6 +49,8 @@ def admin_user(app, permissions):
             "can_event_view",
             "can_event_edit",
             "can_event_publish",
+            "can_station_view",
+            "can_station_edit",
         ],
     )
 

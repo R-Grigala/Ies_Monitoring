@@ -2,7 +2,7 @@ from flask.cli import with_appcontext
 from flask import current_app
 import click
 
-from datetime import datetime
+from datetime import date, datetime
 
 import sqlalchemy as sa
 
@@ -15,6 +15,7 @@ from app.models import (
     SeismicEvent,
     EventMagnitude,
     EventBeachball,
+    SeismicStation,
 )
 from app.utils.gen_beachball_img import sync_beachball_image
 
@@ -168,6 +169,16 @@ def populate_db_core():
             "Seismic Events Publish",
             "Publish and unpublish seismic events to the WordPress site.",
         ),
+        (
+            "can_station_view",
+            "Seismic Stations View",
+            "View the seismic station list.",
+        ),
+        (
+            "can_station_edit",
+            "Seismic Stations Edit",
+            "Create, update, and delete seismic stations.",
+        ),
     ]
     permissions = [
         _ensure_permission(code, name, description)
@@ -310,6 +321,25 @@ def populate_db_core():
         click.echo("Created sample beachball (strike 55, dip 80, rake 12).")
     else:
         click.echo("Sample beachball already exists.")
+
+    click.echo("Ensuring sample seismic station exists...")
+    sample_station = SeismicStation.query.filter_by(network_code="GO", station_code="TBLG").first()
+    if not sample_station:
+        SeismicStation(
+            network_code="GO",
+            station_code="TBLG",
+            location="თბილისი (დელისი)",
+            latitude=41.7,
+            longitude=44.7,
+            elevation=540.0,
+            open_date=date(2003, 10, 9),
+            close_date=None,
+            status="active",
+            is_visible=True,
+        ).create()
+        click.echo("Created sample seismic station: GO.TBLG")
+    else:
+        click.echo("Sample seismic station already exists: GO.TBLG")
 
     User.save()
 

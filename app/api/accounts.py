@@ -183,6 +183,8 @@ class CurrentUserApi(Resource):
         user_data["can_event_view"] = user.check_permission("can_event_view")
         user_data["can_event_edit"] = user.check_permission("can_event_edit")
         user_data["can_event_publish"] = user.check_permission("can_event_publish")
+        user_data["can_station_view"] = user.check_permission("can_station_view")
+        user_data["can_station_edit"] = user.check_permission("can_station_edit")
         return user_data
 
     @jwt_required()

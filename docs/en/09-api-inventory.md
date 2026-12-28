@@ -19,6 +19,7 @@ Flask-RESTX mounting: `Api` has no URL `prefix`; each namespace uses `path="/api
 | Recipients (`/api/recips`) | Implemented |
 | Seismic Events (`/api/seismic_events`) | Implemented |
 | Publish Events (`/api/publish_events`) | Implemented |
+| Seismic Stations (`/api/seismic_stations`) | Implemented |
 | Permissions models + seed + runtime checks | Implemented |
 | Permissions REST catalog (list/create/delete) | Implemented |
 | User permission grant/revoke on accounts | Implemented |
@@ -155,6 +156,23 @@ Requires JWT or API key with **`can_event_view`**, **`can_event_edit`**, or **`c
 
 ---
 
+## Seismic Stations — `/api/seismic_stations`
+
+Read requires **`can_station_view`** or **`can_station_edit`**; write requires **`can_station_edit`** (JWT or service API key). `(network_code, station_code)` is unique; both are stored upper-case and may not contain spaces.
+
+| Method | Path | Auth | Notes |
+|--------|------|------|--------|
+| GET | `/api/seismic_stations/` | view | List ordered by network, then station code. Query: `limit` (default 100, max 500), `offset`, `network_code` (exact), `status`, `station_type` (exact), `is_visible`, `q` (substring of `station_code` or `location`). Response: `items`, `total`, `limit`, `offset` |
+| POST | `/api/seismic_stations/` | edit | Body: `station_code`, `network_code`, `latitude`, `longitude` (required); `location`, `elevation` (m), `open_date`, `close_date` (`YYYY-MM-DD`), `station_type`, `status` (`active` \| `inactive` \| `maintenance`, default `active`), `is_visible` (default `true`). `409` on duplicate code |
+| GET | `/api/seismic_stations/<id>` | view | One station |
+| PATCH | `/api/seismic_stations/<id>` | edit | Partial update: only sent keys change; `null` clears optional fields; `null` for a required field, `status` or `is_visible` → `400`; `close_date` before `open_date` → `400`. `409` on duplicate code |
+| DELETE | `/api/seismic_stations/<id>` | edit | Delete the station |
+| GET | `/api/published_stations/` | Public (no auth) | Stations with `is_visible = true`, by station code. Each item has only `station_code`, `open_date`, `close_date`, `location`, `latitude`, `longitude`; coordinates are rounded to 0.1° on the server. Response: `items`, `total`. Used by the public page `/<lang>/published_stations` |
+
+Every station also returns `last_editor` / `last_edited_at` (the creator and `created_at` until the first edit) for the "last editor / last edited (UTC)" columns.
+
+---
+
 ## Publish Events — `/api/publish_events`
 
 Publish/unpublish require JWT or API key with **`can_event_publish`**. List is public.
@@ -163,6 +181,8 @@ Publish/unpublish require JWT or API key with **`can_event_publish`**. List is p
 |--------|------|------|--------|
 | GET | `/api/publish_events/` | Public (no auth) | List published events by earthquake time (`origin_time`), newest first. Query: `limit` (default 100, max 200). Response: `items`, `total` (all published), `limit`; each item includes nested seismic `event` without the audit fields (`created_by`, `updated_by`, `updated_at`). Used by the public page `/<lang>/published_events` |
 | POST | `/api/publish_events/publish/<id>` | `can_event_publish` | Publish/update on WordPress (no body). WP `id` = our event id; `type` = `A`/`M` from `is_automatic`; `description_*` and `region_*` both from `location_*`; mag prefers ML. Upserts `published_events` |
+| `can_station_view` | View the seismic station list |
+| `can_station_edit` | Create/update/delete seismic stations |
 | POST | `/api/publish_events/unpublish/<id>` | `can_event_publish` | Unpublish from WordPress and delete `published_events` row |
 
 ---
@@ -205,6 +225,7 @@ Admin seed (`flask populate_db`):
 | `magnitudes` | Magnitude type catalog |
 | `event_magnitudes` | Event ↔ magnitude values |
 | `event_beachball` | Focal mechanism / beachball (0..1 per event) |
+| `seismic_stations` | Seismic station list (codes, location, coordinates, elevation, open/close dates, type, status, visibility) |
 | `published_events` | WordPress publish state (0..1 per seismic event) |
 
 ---
@@ -220,6 +241,7 @@ Admin seed (`flask populate_db`):
 | `/<lang>/permissions` | Permission catalog list/create/delete (from Accounts) | `can_permissions` only |
 | `/<lang>/seismic_events` | Seismic events list, map, filters, create/edit modals | `can_event_view` / `can_event_edit` / `can_event_publish` |
 | `/<lang>/seismic_events/<id>` | Event details (summary, publish panel, Overview / Magnitudes / Beachball / Map) | `can_event_view` / `can_event_edit` / `can_event_publish` |
+| `/<lang>/published_stations` | Public station list: code, opening/closing date, settlement, latitude/longitude (0.1°) | Public |
 | `/<lang>/notify` | Recipients admin | `can_recips` |
 | `/<lang>/change_password` | Change password page | Logged-in (JWT; API implemented) |
 | `/<lang>/reset_password/<token>` | Reset password | Public |
@@ -277,3 +299,4 @@ UI strings: EN/KA via `app/static/js/i18n.js`.
 | Recips | `app/api/recips.py`, `app/api/nsmodels/recips.py` |
 | Seismic Events | `app/api/seismic_events.py`, `app/api/nsmodels/seismic_events.py`, `app/utils/gen_beachball_img.py` |
 | Publish Events | `app/api/publish_events.py`, `app/api/nsmodels/publish_events.py`, `app/utils/wp_publish_client.py` |
+| Seismic Stations | `app/api/seismic_stations.py`, `app/api/nsmodels/seismic_stations.py`, `app/models/seismic_stations.py` |

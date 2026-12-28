@@ -18,6 +18,8 @@ PERMISSIONS = (
         "Seismic Events Publish",
         "Publish and unpublish seismic events to the WordPress site.",
     ),
+    ("can_station_view", "Seismic Stations View", "View the seismic station list."),
+    ("can_station_edit", "Seismic Stations Edit", "Create, update, and delete seismic stations."),
 )
 
 

@@ -33,6 +33,11 @@ from app.api.seismic_events import (
     EventMagnitudeDetailApi,
     EventBeachballApi,
 )
+from app.api.seismic_stations import (
+    SeismicStationsApi,
+    SeismicStationDetailApi,
+    PublishedStationsApi,
+)
 from app.api.publish_events import (
     PublishedEventsListApi,
     PublishEventApi,

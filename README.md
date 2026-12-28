@@ -50,9 +50,10 @@ Documentation is available in English (`docs/en/`) and Georgian (`docs/ka/`). Bo
 - Service accounts + API keys UI/API (`/api/services`, `/services`)
 - Recipients UI/API (`/api/recips`, `/notify`)
 - Permissions catalog REST (`/api/permissions`) + user grant/revoke on accounts
-- Permissions seed + runtime checks (`can_users`, `can_permissions`, `can_recips`, `can_recips_read`, `can_event_view`, `can_event_edit`, `can_event_publish`)
+- Permissions seed + runtime checks (`can_users`, `can_permissions`, `can_recips`, `can_recips_read`, `can_event_view`, `can_event_edit`, `can_event_publish`, `can_station_view`, `can_station_edit`)
 - JWT + service `X-API-Key` auth
 - Seismic Events API + Web UI: list/map/filters, create/edit, details page (incl. WordPress publish panel), magnitudes, beachball PNG generation
+- Seismic Stations API: list/create/get/patch/delete (`/api/seismic_stations`) + public list `/api/published_stations/` and page `/<lang>/published_stations`
 - WordPress publish/unpublish API + details UI (`/api/publish_events/publish|unpublish/<id>`)
 
 **Planned**

@@ -19,6 +19,7 @@ Flask-RESTX mounting: `Api` has no URL `prefix`; each namespace uses `path="/api
 | Recipients (`/api/recips`) | Implemented |
 | Seismic Events (`/api/seismic_events`) | Implemented |
 | Publish Events (`/api/publish_events`) | Implemented |
+| Seismic Stations (`/api/seismic_stations`) | Implemented |
 | Permissions models + seed + runtime checks | Implemented |
 | Permissions REST catalog (list/create/delete) | Implemented |
 | User permission grant/revoke on accounts | Implemented |
@@ -155,6 +156,23 @@ Requires JWT or API key with **`can_event_view`**, **`can_event_edit`**, or **`c
 
 ---
 
+## Seismic Stations — `/api/seismic_stations`
+
+წაკითხვას სჭირდება **`can_station_view`** ან **`can_station_edit`**; ჩაწერას — **`can_station_edit`** (JWT ან სერვისის API key). `(network_code, station_code)` უნიკალურია; ორივე ინახება დიდი ასოებით და არ შეიძლება შეიცავდეს space-ს.
+
+| Method | Path | Auth | Notes |
+|--------|------|------|--------|
+| GET | `/api/seismic_stations/` | view | სია დალაგებული ქსელით, შემდეგ სადგურის კოდით. Query: `limit` (default 100, max 500), `offset`, `network_code` (ზუსტი), `status`, `station_type` (ზუსტი), `is_visible`, `q` (`station_code`-ის ან `location`-ის ნაწილი). Response: `items`, `total`, `limit`, `offset` |
+| POST | `/api/seismic_stations/` | edit | Body: `station_code`, `network_code`, `latitude`, `longitude` (სავალდებულო); `location`, `elevation` (მ), `open_date`, `close_date` (`YYYY-MM-DD`), `station_type`, `status` (`active` \| `inactive` \| `maintenance`, default `active`), `is_visible` (default `true`). დუბლიკატ კოდზე `409` |
+| GET | `/api/seismic_stations/<id>` | view | ერთი სადგური |
+| PATCH | `/api/seismic_stations/<id>` | edit | ნაწილობრივი განახლება: იცვლება მხოლოდ გაგზავნილი ველები; `null` ასუფთავებს არასავალდებულო ველებს; სავალდებულო ველზე, `status`-ზე ან `is_visible`-ზე `null` → `400`; `close_date` < `open_date` → `400`. დუბლიკატ კოდზე `409` |
+| DELETE | `/api/seismic_stations/<id>` | edit | სადგურის წაშლა |
+| GET | `/api/published_stations/` | Public (no auth) | სადგურები `is_visible = true`-ით, დალაგებული კოდით. თითოეულს აქვს მხოლოდ `station_code`, `open_date`, `close_date`, `location`, `latitude`, `longitude`; კოორდინატები სერვერზე მრგვალდება 0.1°-მდე. Response: `items`, `total`. იყენებს საჯარო გვერდი `/<lang>/published_stations` |
+
+ყველა სადგური აბრუნებს `last_editor` / `last_edited_at`-საც (პირველ რედაქტირებამდე — შემქმნელი და `created_at`) სვეტებისთვის „ბოლო რედაქტორი / ბოლო რედაქტირება (UTC)“.
+
+---
+
 ## Publish Events — `/api/publish_events`
 
 Publish/unpublish require JWT or API key with **`can_event_publish`**. List is public.
@@ -163,6 +181,8 @@ Publish/unpublish require JWT or API key with **`can_event_publish`**. List is p
 |--------|------|------|--------|
 | GET | `/api/publish_events/` | Public (no auth) | List published events by earthquake time (`origin_time`), newest first. Query: `limit` (default 100, max 200). Response: `items`, `total` (all published), `limit`; each item includes nested seismic `event` without the audit fields (`created_by`, `updated_by`, `updated_at`). Used by the public page `/<lang>/published_events` |
 | POST | `/api/publish_events/publish/<id>` | `can_event_publish` | Publish/update on WordPress (no body). WP `id` = our event id; `type` = `A`/`M` from `is_automatic`; `description_*` and `region_*` both from `location_*`; mag prefers ML. Upserts `published_events` |
+| `can_station_view` | სეისმური სადგურების სიის ნახვა |
+| `can_station_edit` | სეისმური სადგურების შექმნა/განახლება/წაშლა |
 | POST | `/api/publish_events/unpublish/<id>` | `can_event_publish` | Unpublish from WordPress and delete `published_events` row |
 
 ---
@@ -205,6 +225,7 @@ Admin seed (`flask populate_db`):
 | `magnitudes` | Magnitude type catalog |
 | `event_magnitudes` | Event ↔ magnitude values |
 | `event_beachball` | Focal mechanism / beachball (0..1 per event) |
+| `seismic_stations` | სეისმური სადგურების სია (კოდები, ადგილმდებარეობა, კოორდინატები, სიმაღლე, გახსნის/დახურვის დღე, ტიპი, სტატუსი, გამოჩენა) |
 | `published_events` | WordPress publish state (0..1 per seismic event) |
 
 ---
@@ -220,6 +241,7 @@ Admin seed (`flask populate_db`):
 | `/<lang>/permissions` | Permission catalog list/create/delete (from Accounts) | `can_permissions` only |
 | `/<lang>/seismic_events` | Seismic events list, map, filters, create/edit modals | `can_event_view` / `can_event_edit` / `can_event_publish` |
 | `/<lang>/seismic_events/<id>` | Event details (summary, publish panel, Overview / Magnitudes / Beachball / Map) | `can_event_view` / `can_event_edit` / `can_event_publish` |
+| `/<lang>/published_stations` | სადგურების საჯარო სია: კოდი, გახსნის/დახურვის დღე, დასახლება, განედი/გრძედი (0.1°) | Public |
 | `/<lang>/notify` | Recipients admin | `can_recips` |
 | `/<lang>/change_password` | Change password page | Logged-in (JWT; API implemented) |
 | `/<lang>/reset_password/<token>` | Reset password | Public |
@@ -277,3 +299,4 @@ UI strings: EN/KA via `app/static/js/i18n.js`.
 | Recips | `app/api/recips.py`, `app/api/nsmodels/recips.py` |
 | Seismic Events | `app/api/seismic_events.py`, `app/api/nsmodels/seismic_events.py`, `app/utils/gen_beachball_img.py` |
 | Publish Events | `app/api/publish_events.py`, `app/api/nsmodels/publish_events.py`, `app/utils/wp_publish_client.py` |
+| Seismic Stations | `app/api/seismic_stations.py`, `app/api/nsmodels/seismic_stations.py`, `app/models/seismic_stations.py` |

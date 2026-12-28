@@ -984,6 +984,24 @@
     display: none;
 }
 
+/* Published stations reuse the published-events table; only their own columns are below. */
+.stations-col-code { width: 12%; }
+.stations-col-open,
+.stations-col-close { width: 15%; }
+.stations-col-coord {
+    width: 11%;
+    font-variant-numeric: tabular-nums;
+}
+
+.station-code {
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+.station-meta {
+    display: none;
+}
+
 /* Phones: each earthquake becomes its own card instead of a wide table row. */
 @media (max-width: 767.98px) {
     .published-hero h1 {
@@ -1785,3 +1803,34 @@
     }
 }
 
+/* Phones: each station becomes a card with the code beside its settlement. */
+@media (max-width: 767.98px) {
+    .stations-table tbody tr:not(.published-placeholder-row) {
+        grid-template-columns: auto 1fr;
+        grid-template-areas: "code loc";
+        align-items: start;
+    }
+
+    .stations-table td.stations-col-code { grid-area: code; }
+    .stations-table td.stations-col-location { grid-area: loc; }
+
+    .stations-table td.stations-col-open,
+    .stations-table td.stations-col-close,
+    .stations-table td.stations-col-coord {
+        display: none !important;
+    }
+
+    .station-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.2rem 0.9rem;
+        margin-top: 0.35rem;
+        font-size: 0.76rem;
+        color: var(--bs-secondary-color);
+    }
+
+    .station-meta strong {
+        color: var(--bs-body-color);
+        font-weight: 600;
+    }
+}
